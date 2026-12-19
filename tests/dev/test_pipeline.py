@@ -61,7 +61,8 @@ def test_alerts(changes, technique):
     report = json.loads(alert.to_json())
     assert report["severity"] == "HIGH"
     assert report["mitre_technique"] == technique
-    assert report["risk_score"] is None
+    assert isinstance(report["risk_score"], float)
+    assert 0.0 <= report["risk_score"] <= 100.0
     assert report["process_chain"][-1]["pid"] == 200
 
 

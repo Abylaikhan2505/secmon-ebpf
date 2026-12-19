@@ -18,17 +18,55 @@ INTERPRETERS = (  # (executable name pattern, MITRE ATT&CK technique)
 )
 
 
-def calculate_risk_score(event: SecurityEvent, process_chain: Sequence[ProcessNode]) -> Optional[float]:
-    """Week 2 interface: dynamic risk scoring. Intentionally not implemented.
+def calculate_risk_score(
+    event: SecurityEvent,
+    process_chain: Sequence[ProcessNode]
+) -> Optional[float]:
+    """Calculate a dynamic risk score between 0.0 and 100.0."""
 
-    Args:
-        event: the validated event that matched a rule.
-        process_chain: up to 5 nodes, oldest ancestor first, event process last.
+    if not isinstance(event, SecurityEvent):
+        raise ValueError("event must be a valid SecurityEvent instance")
 
-    Returns:
-        None, meaning "not scored" (serialised as JSON null).
-    """
-    return None
+    if event.syscall != "execve" or not event.filename:
+        return 0.0
+
+    executable = posixpath.basename(event.filename)
+
+    interpreters = ("python", "perl", "ruby", "php", "node")
+    shells = {"sh", "bash", "dash", "zsh", "ksh"}
+
+    score = 40.0 if (
+        executable in shells
+        or executable.startswith(interpreters)
+    ) else 0.0
+
+    if event.uid == 33:
+        score += 30.0
+
+    web_service_pattern = re.compile(
+        r"^(nginx|apache2|httpd|php-fpm.*)$"
+    )
+
+    callers = [
+        event.comm,
+        event.parent_comm or "",
+    ]
+
+    if process_chain:
+        callers.extend(
+            node.comm
+            for node in process_chain
+            if node is not None and node.comm
+        )
+
+    if any(
+        web_service_pattern.match(comm)
+        for comm in callers
+        if comm
+    ):
+        score += 30.0
+
+    return float(max(0.0, min(score, 100.0)))
 
 
 @dataclass(frozen=True)
