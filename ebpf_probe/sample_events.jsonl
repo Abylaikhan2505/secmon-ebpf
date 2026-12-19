@@ -1,0 +1,6 @@
+{"timestamp": 1000, "syscall": "execve", "pid": 100, "ppid": 1, "uid": 0, "comm": "systemd", "filename": "/usr/sbin/nginx"}
+{"timestamp": 2000, "syscall": "execve", "pid": 200, "ppid": 100, "uid": 33, "comm": "nginx", "parent_comm": "nginx", "filename": "/bin/bash"}
+{"timestamp": 3000, "syscall": "execve", "pid": 300, "ppid": 200, "uid": 33, "comm": "bash", "parent_comm": "bash", "filename": "/usr/bin/python3"}
+{"timestamp": 4000, "syscall": "setuid", "pid": 400, "ppid": 0, "uid": 1000, "comm": "su", "args": {"uid": 0}}
+{"timestamp": 5000, "syscall": "ptrace", "pid": 500, "uid": 1000, "comm": "strace", "args": {"request": 16, "target_pid": 400}}
+{"timestamp": 6000, "syscall": "execve", "pid": 600, "ppid": 1, "uid": 1000, "comm": "bash", "filename": "/usr/bin/ls"}
